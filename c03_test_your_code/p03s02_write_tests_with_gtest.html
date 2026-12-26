@@ -191,7 +191,7 @@ Il simule le système 5 barres étudié en travaux pratiques (voir <a class="ref
 </table>
 <p>Le code à écrire est volontairement livré vide : seules les signatures et les conventions sont données.</p>
 <div class="literal-block-wrapper docutils container" id="id2">
-<div class="code-block-caption"><span class="caption-number">Code source 13 </span><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">five_bars_kinematics/include/five_bars_kinematics/kinematics.hpp</span></code> — les structures et les deux fonctions à implémenter</span><a class="headerlink" href="#id2" title="Lien vers ce code"></a></div>
+<div class="code-block-caption"><span class="caption-number">Code source 14 </span><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">five_bars_kinematics/include/five_bars_kinematics/kinematics.hpp</span></code> — les structures et les deux fonctions à implémenter</span><a class="headerlink" href="#id2" title="Lien vers ce code"></a></div>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="c1">/// Paramètres géométriques (m). Voir five_bars_description/config/geometry.yaml.</span>
 <span class="k">struct</span><span class="w"> </span><span class="nc">Geometry</span>
 <span class="p">{</span>
@@ -229,7 +229,7 @@ Il simule le système 5 barres étudié en travaux pratiques (voir <a class="ref
 </div>
 </div>
 <div class="literal-block-wrapper docutils container" id="id3">
-<div class="code-block-caption"><span class="caption-number">Code source 14 </span><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">five_bars_kinematics/src/kinematics.cpp</span></code> — l’état initial du code à écrire</span><a class="headerlink" href="#id3" title="Lien vers ce code"></a></div>
+<div class="code-block-caption"><span class="caption-number">Code source 15 </span><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">five_bars_kinematics/src/kinematics.cpp</span></code> — l’état initial du code à écrire</span><a class="headerlink" href="#id3" title="Lien vers ce code"></a></div>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="c1">// Modèles géométriques du système 5 barres — À IMPLÉMENTER.</span>
 <span class="c1">// Voir include/five_bars_kinematics/kinematics.hpp pour les conventions.</span>
 
@@ -613,7 +613,7 @@ Un fichier de test est un fichier <code class="docutils literal notranslate"><sp
 <p>Les tests du 5 barres en donnent une illustration directe : les fonctions renvoient un <code class="docutils literal notranslate"><span class="pre">std::optional</span></code>, et déréférencer un <code class="docutils literal notranslate"><span class="pre">std::optional</span></code> vide est un comportement indéfini.
 Il faut donc <strong>arrêter</strong> le test si la solution est absente, puis seulement comparer les coordonnées :</p>
 <div class="literal-block-wrapper docutils container" id="id4">
-<div class="code-block-caption"><span class="caption-number">Code source 15 </span><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">ASSERT_TRUE</span></code> avant déréférencement, puis <code class="docutils literal notranslate"><span class="pre">EXPECT_NEAR</span></code> sur chaque coordonnée</span><a class="headerlink" href="#id4" title="Lien vers ce code"></a></div>
+<div class="code-block-caption"><span class="caption-number">Code source 16 </span><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">ASSERT_TRUE</span></code> avant déréférencement, puis <code class="docutils literal notranslate"><span class="pre">EXPECT_NEAR</span></code> sur chaque coordonnée</span><a class="headerlink" href="#id4" title="Lien vers ce code"></a></div>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">TEST_F</span><span class="p">(</span><span class="n">ForwardKinematics</span><span class="p">,</span><span class="w"> </span><span class="n">HomeConfiguration</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sim_</span><span class="o">-&gt;</span><span class="n">measuredAngles</span><span class="p">();</span>
@@ -638,7 +638,7 @@ Deux calculs flottants mathématiquement équivalents ne donnent presque jamais 
 <p>La tolérance n’est pas une valeur magique : c’est une <strong>décision d’ingénierie</strong> qui doit être justifiée et documentée.
 Dans le projet, les trois tolérances utilisées sont déclarées et commentées en un seul endroit :</p>
 <div class="literal-block-wrapper docutils container" id="id5">
-<div class="code-block-caption"><span class="caption-number">Code source 16 </span><span class="caption-text">Les tolérances du projet, avec leur justification physique</span><a class="headerlink" href="#id5" title="Lien vers ce code"></a></div>
+<div class="code-block-caption"><span class="caption-number">Code source 17 </span><span class="caption-text">Les tolérances du projet, avec leur justification physique</span><a class="headerlink" href="#id5" title="Lien vers ce code"></a></div>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">constexpr</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">kPosTol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e-4</span><span class="p">;</span><span class="w">     </span><span class="c1">// 0.1 mm entre modèle et simulation</span>
 <span class="k">constexpr</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">kAngleTol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e-3</span><span class="p">;</span><span class="w">   </span><span class="c1">// rad</span>
 <span class="k">constexpr</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">kReachTol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">5e-4</span><span class="p">;</span><span class="w">   </span><span class="c1">// 0.5 mm après asservissement simulé</span>
@@ -668,7 +668,7 @@ Deux mécanismes y contribuent.</p>
 <p>Ensuite, quand un test boucle sur plusieurs jeux de données, l’affichage ne dit pas <em>quelle</em> itération a échoué.
 <code class="docutils literal notranslate"><span class="pre">SCOPED_TRACE</span></code> ajoute cette information à tous les échecs survenant dans sa portée :</p>
 <div class="literal-block-wrapper docutils container" id="id6">
-<div class="code-block-caption"><span class="caption-number">Code source 17 </span><span class="caption-text">Une boucle sur 16 configurations, chaque échec étant daté par ses angles</span><a class="headerlink" href="#id6" title="Lien vers ce code"></a></div>
+<div class="code-block-caption"><span class="caption-number">Code source 18 </span><span class="caption-text">Une boucle sur 16 configurations, chaque échec étant daté par ses angles</span><a class="headerlink" href="#id6" title="Lien vers ce code"></a></div>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">TEST_F</span><span class="p">(</span><span class="n">ForwardKinematics</span><span class="p">,</span><span class="w"> </span><span class="n">MatchesMujocoSimulation</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="p">[</span><span class="n">q1d</span><span class="p">,</span><span class="w"> </span><span class="n">q4d</span><span class="p">]</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">jointGrid</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
@@ -720,7 +720,7 @@ Quatre points d’entrée sont disponibles :</p>
 </table>
 <p>Dans le projet, le modèle MuJoCo est chargé une seule fois pour toute la suite, mais la simulation est <strong>remise à son état initial avant chaque test</strong> :</p>
 <div class="literal-block-wrapper docutils container" id="id7">
-<div class="code-block-caption"><span class="caption-number">Code source 18 </span><span class="caption-text">La fixture <code class="docutils literal notranslate"><span class="pre">MujocoFixture</span></code></span><a class="headerlink" href="#id7" title="Lien vers ce code"></a></div>
+<div class="code-block-caption"><span class="caption-number">Code source 19 </span><span class="caption-text">La fixture <code class="docutils literal notranslate"><span class="pre">MujocoFixture</span></code></span><a class="headerlink" href="#id7" title="Lien vers ce code"></a></div>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="c1">// Une simulation partagée par toute la suite (chargement du MJCF une seule fois).</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">MujocoFixture</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="o">::</span><span class="n">testing</span><span class="o">::</span><span class="n">Test</span>
 <span class="p">{</span>
@@ -792,7 +792,7 @@ Le test <code class="docutils literal notranslate"><span class="pre">MatchesMujo
 <p>Certains tests sont écrits pour piéger une <strong>erreur que l’on sait probable</strong>.
 Ici, l’erreur classique est de confondre la pointe du stylo avec le point de fermeture <code class="docutils literal notranslate"><span class="pre">A3</span></code>, alors que le stylo en est décalé de 16 mm et 21 mm :</p>
 <div class="literal-block-wrapper docutils container" id="id8">
-<div class="code-block-caption"><span class="caption-number">Code source 19 </span><span class="caption-text">Un test dont le seul but est de détecter l’oubli du décalage du stylo</span><a class="headerlink" href="#id8" title="Lien vers ce code"></a></div>
+<div class="code-block-caption"><span class="caption-number">Code source 20 </span><span class="caption-text">Un test dont le seul but est de détecter l’oubli du décalage du stylo</span><a class="headerlink" href="#id8" title="Lien vers ce code"></a></div>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">TEST_F</span><span class="p">(</span><span class="n">ForwardKinematics</span><span class="p">,</span><span class="w"> </span><span class="n">PenOffsetIsTakenIntoAccount</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="c1">// Le stylo n'est PAS en A3 : un modèle qui l'oublie doit échouer ici.</span>
@@ -813,7 +813,7 @@ Ici, l’erreur classique est de confondre la pointe du stylo avec le point de f
 Les invariants sont des tests particulièrement rentables : ils sont courts et couvrent un grand nombre de cas.</p>
 <p>Ici, le modèle inverse doit défaire exactement ce que fait le modèle direct :</p>
 <div class="literal-block-wrapper docutils container" id="id9">
-<div class="code-block-caption"><span class="caption-number">Code source 20 </span><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">IK</span> <span class="pre">∘</span> <span class="pre">FK</span> <span class="pre">=</span> <span class="pre">identité</span></code>, vérifiée à 10<sup>-9</sup> rad</span><a class="headerlink" href="#id9" title="Lien vers ce code"></a></div>
+<div class="code-block-caption"><span class="caption-number">Code source 21 </span><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">IK</span> <span class="pre">∘</span> <span class="pre">FK</span> <span class="pre">=</span> <span class="pre">identité</span></code>, vérifiée à 10<sup>-9</sup> rad</span><a class="headerlink" href="#id9" title="Lien vers ce code"></a></div>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">TEST_F</span><span class="p">(</span><span class="n">InverseKinematics</span><span class="p">,</span><span class="w"> </span><span class="n">InverseOfForwardIsIdentity</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="p">[</span><span class="n">q1d</span><span class="p">,</span><span class="w"> </span><span class="n">q4d</span><span class="p">]</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">jointGrid</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
@@ -842,7 +842,7 @@ C’est pourquoi il faut le combiner avec les tests de comparaison à une réfé
 <p>Un code n’est spécifié que si l’on sait ce qu’il fait des entrées invalides.
 Les deux fonctions doivent renvoyer un <code class="docutils literal notranslate"><span class="pre">std::optional</span></code> vide pour une configuration non assemblable ou un point inatteignable, et les tests le vérifient explicitement :</p>
 <div class="literal-block-wrapper docutils container" id="id10">
-<div class="code-block-caption"><span class="caption-number">Code source 21 </span><span class="caption-text">Cas d’erreur du modèle inverse : point trop loin, et point sur l’axe moteur</span><a class="headerlink" href="#id10" title="Lien vers ce code"></a></div>
+<div class="code-block-caption"><span class="caption-number">Code source 22 </span><span class="caption-text">Cas d’erreur du modèle inverse : point trop loin, et point sur l’axe moteur</span><a class="headerlink" href="#id10" title="Lien vers ce code"></a></div>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">TEST_F</span><span class="p">(</span><span class="n">InverseKinematics</span><span class="p">,</span><span class="w"> </span><span class="n">UnreachablePointReturnsNullopt</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="n">EXPECT_TRUE</span><span class="p">(</span><span class="n">inverseKinematics</span><span class="p">({</span><span class="mf">0.07</span><span class="p">,</span><span class="w"> </span><span class="mf">0.17</span><span class="p">},</span><span class="w"> </span><span class="n">geometry_</span><span class="p">).</span><span class="n">has_value</span><span class="p">());</span>
@@ -860,7 +860,7 @@ C’est un détail important : sans lui, une fonction qui renverrait systématiq
 <p>Enfin, la suite <code class="docutils literal notranslate"><span class="pre">SimulationHarness</span></code> ne teste pas le code de l’étudiant : elle vérifie que la <strong>référence</strong> est digne de confiance (le stylo est bien là où la CAO l’annonce, et la simulation suit bien les consignes).
 Ces deux tests doivent passer dès le départ.</p>
 <div class="literal-block-wrapper docutils container" id="id11">
-<div class="code-block-caption"><span class="caption-number">Code source 22 </span><span class="caption-text">Les seuls tests qui passent dans le projet livré</span><a class="headerlink" href="#id11" title="Lien vers ce code"></a></div>
+<div class="code-block-caption"><span class="caption-number">Code source 23 </span><span class="caption-text">Les seuls tests qui passent dans le projet livré</span><a class="headerlink" href="#id11" title="Lien vers ce code"></a></div>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">TEST_F</span><span class="p">(</span><span class="n">SimulationHarness</span><span class="p">,</span><span class="w"> </span><span class="n">HomePenPositionMatchesCad</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">pen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sim_</span><span class="o">-&gt;</span><span class="n">penPosition</span><span class="p">();</span>
@@ -889,7 +889,7 @@ Sinon, un échec est ambigu : le code est-il faux, ou la référence ?</p>
 <p>ROS 2 fournit l’enrobage <code class="docutils literal notranslate"><span class="pre">ament_add_gtest</span></code>, qui compile le fichier de test, le lie à Google Test et l’enregistre auprès de <code class="docutils literal notranslate"><span class="pre">ctest</span></code> en produisant un rapport XML exploitable par <code class="docutils literal notranslate"><span class="pre">colcon</span></code> et par la CI.</p>
 <p>Tout le bloc de test est placé sous <code class="docutils literal notranslate"><span class="pre">if(BUILD_TESTING)</span></code> : les tests ne sont alors compilés que lorsqu’on le demande, et une compilation de production n’a pas besoin des dépendances de test.</p>
 <div class="literal-block-wrapper docutils container" id="id12">
-<div class="code-block-caption"><span class="caption-number">Code source 23 </span><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">five_bars_kinematics/CMakeLists.txt</span></code> — déclaration des tests</span><a class="headerlink" href="#id12" title="Lien vers ce code"></a></div>
+<div class="code-block-caption"><span class="caption-number">Code source 24 </span><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">five_bars_kinematics/CMakeLists.txt</span></code> — déclaration des tests</span><a class="headerlink" href="#id12" title="Lien vers ce code"></a></div>
 <div class="highlight-cmake notranslate"><div class="highlight"><pre><span></span><span class="c"># --- Tests : vérité terrain = simulation MuJoCo headless ---</span>
 <span class="nb">if</span><span class="p">(</span><span class="s">BUILD_TESTING</span><span class="p">)</span>
 <span class="w">  </span><span class="nb">find_package</span><span class="p">(</span><span class="s">ament_cmake_gtest</span><span class="w"> </span><span class="s">REQUIRED</span><span class="p">)</span>
@@ -924,7 +924,7 @@ Sinon, un échec est ambigu : le code est-il faux, ou la référence ?</p>
 <p>Ce dernier point est une bonne pratique générale : un test ne doit pas dépendre du répertoire depuis lequel on le lance.
 Le code de test accepte les deux sources, la variable d’environnement ayant priorité, ce qui permet de rejouer le test à la main sur un autre modèle :</p>
 <div class="literal-block-wrapper docutils container" id="id13">
-<div class="code-block-caption"><span class="caption-number">Code source 24 </span><span class="caption-text">Localisation du modèle : variable d’environnement, sinon valeur fournie à la compilation</span><a class="headerlink" href="#id13" title="Lien vers ce code"></a></div>
+<div class="code-block-caption"><span class="caption-number">Code source 25 </span><span class="caption-text">Localisation du modèle : variable d’environnement, sinon valeur fournie à la compilation</span><a class="headerlink" href="#id13" title="Lien vers ce code"></a></div>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="c1">/// Chemin du MJCF : $FIVE_BARS_MJCF sinon celui fixé à la compilation (paquet five_bars_description).</span>
 <span class="kr">inline</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="nf">modelPath</span><span class="p">()</span>
 <span class="p">{</span>
@@ -946,7 +946,7 @@ Le code de test accepte les deux sources, la variable d’environnement ayant pr
 <p>Les dépendances utilisées <strong>uniquement</strong> par les tests se déclarent avec <code class="docutils literal notranslate"><span class="pre">&lt;test_depend&gt;</span></code>.
 Elles ne sont alors pas nécessaires pour installer et faire tourner le paquet en production.</p>
 <div class="literal-block-wrapper docutils container" id="id14">
-<div class="code-block-caption"><span class="caption-number">Code source 25 </span><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">five_bars_kinematics/package.xml</span></code> — dépendances de test</span><a class="headerlink" href="#id14" title="Lien vers ce code"></a></div>
+<div class="code-block-caption"><span class="caption-number">Code source 26 </span><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">five_bars_kinematics/package.xml</span></code> — dépendances de test</span><a class="headerlink" href="#id14" title="Lien vers ce code"></a></div>
 <div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="w">  </span><span class="nt">&lt;test_depend&gt;</span>ament_cmake_gtest<span class="nt">&lt;/test_depend&gt;</span>
 <span class="w">  </span><span class="nt">&lt;test_depend&gt;</span>ament_cmake_pytest<span class="nt">&lt;/test_depend&gt;</span>
 <span class="w">  </span><span class="nt">&lt;test_depend&gt;</span>five_bars_description<span class="nt">&lt;/test_depend&gt;</span>
@@ -969,7 +969,7 @@ C’est une situation courante, et la bonne réaction est de la <strong>document
 <summary class="sd-summary-title sd-card-header">
 <span class="sd-summary-text"><code class="docutils literal notranslate"><span class="pre">cmake/FindMuJoCo.cmake</span></code></span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
 <div class="literal-block-wrapper docutils container" id="id15">
-<div class="code-block-caption"><span class="caption-number">Code source 26 </span><span class="caption-text">cmake/FindMuJoCo.cmake</span><a class="headerlink" href="#id15" title="Lien vers ce code"></a></div>
+<div class="code-block-caption"><span class="caption-number">Code source 27 </span><span class="caption-text">cmake/FindMuJoCo.cmake</span><a class="headerlink" href="#id15" title="Lien vers ce code"></a></div>
 <div class="highlight-cmake notranslate"><div class="highlight"><pre><span></span><span class="c"># FindMuJoCo.cmake — trouve la bibliothèque C de MuJoCo et crée la cible MuJoCo::MuJoCo.</span>
 <span class="c">#</span>
 <span class="c"># Ordre de recherche :</span>

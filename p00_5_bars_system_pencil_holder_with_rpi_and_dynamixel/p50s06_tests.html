@@ -24,6 +24,7 @@
       <script src="../_static/copybutton.js?v=30646c52"></script>
       <script src="../_static/translations.js?v=e6b791cb"></script>
       <script src="../_static/design-tabs.js?v=f930bc37"></script>
+      <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Recherche" href="../search.html" />
@@ -58,9 +59,40 @@
 <li class="toctree-l2"><a class="reference internal" href="p50s04_modelling.html">Modélisation et équations de pilotage</a></li>
 <li class="toctree-l2"><a class="reference internal" href="p50s05_ros2_package.html">Package ROS2 de contrôle</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Tests et validation</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#strategie-de-test">Stratégie de test</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#execution-des-tests">Exécution des tests</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#resultats">Résultats</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#demarche">Démarche</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#strategie-de-test">Stratégie de test</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#familles-de-tests">Familles de tests</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#simulation-comme-reference">Simulation comme référence</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#verification-des-limites-des-moteurs">Vérification des limites des moteurs</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#execution-des-tests">Exécution des tests</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#lancer-tous-les-tests">Lancer tous les tests</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#lancer-les-tests-d-un-package">Lancer les tests d’un package</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#liste-des-tests">Liste des tests</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#simulation-5-tests">Simulation (5 tests)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#modeles-geometriques-en-c-11-tests">Modèles géométriques en C++ (11 tests)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#modeles-geometriques-en-python-10-tests">Modèles géométriques en Python (10 tests)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#coherence-entre-c-et-python-2-tests">Cohérence entre C++ et Python (2 tests)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#noeud-de-controle-3-tests">Nœud de contrôle (3 tests)</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#resultats-et-analyse">Résultats et analyse</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#comparaison-des-versions-du-code">Comparaison des versions du code</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#detection-d-erreurs-volontaires">Détection d’erreurs volontaires</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#fiabilite-des-tests">Fiabilité des tests</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#tests-automatiques-sur-github">Tests automatiques sur GitHub</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#fonctionnement">Fonctionnement</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#correction-du-rapport-de-tests">Correction du rapport de tests</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#image-docker">Image Docker</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#limites-connues">Limites connues</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#perspective-essais-sur-robot-reel">Perspective : essais sur robot réel</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="p50s07_drawing.html">Dessiner avec le système 5 barres</a></li>
@@ -107,33 +139,798 @@
              
   <section id="tests-et-validation">
 <span id="five-bars-tests"></span><h1>Tests et validation<a class="headerlink" href="#tests-et-validation" title="Lien vers cette rubrique"></a></h1>
-<p>La méthode est présentée dans le chapitre <a class="reference internal" href="../c03_test_your_code/p03s00_index.html"><span class="doc">Tester le code</span></a>.</p>
+<p>Le projet contient <strong>31 tests automatiques, tous réussis</strong> le 26 décembre 2026.
+La version testée est le commit <code class="docutils literal notranslate"><span class="pre">4a951ee</span></code> (identifiant donné par <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">log</span></code> ou par la page <em>Commits</em> de GitHub).
+Les outils sont présentés dans le chapitre <a class="reference internal" href="../c03_test_your_code/p03s00_index.html"><span class="doc">Tester le code</span></a>.</p>
+<section id="demarche">
+<h2>Démarche<a class="headerlink" href="#demarche" title="Lien vers cette rubrique"></a></h2>
+<p>Le projet a pour objectif de s’appuyer sur la méthode de <strong>développement piloté par les tests</strong> (TDD, <em>test-driven development</em>) :</p>
+<ol class="arabic simple">
+<li><p>écrire un test qui décrit le résultat attendu ;</p></li>
+<li><p>le lancer et le voir échouer, puisque le code n’existe pas encore ;</p></li>
+<li><p>écrire le code jusqu’à ce que le test réussisse ;</p></li>
+<li><p>améliorer le code en relançant les tests.</p></li>
+</ol>
+<p>Les modèles géométriques direct (MGD) et inverse (MGI) ont notamment suivi ce développement : leurs tests étaient fournis et les fonctions étaient vides.</p>
+<p>Le nœud de contrôle, lui, a été écrit avant son test.
+Les tests ajoutés après le code ont donc été essayés sur un code vide ou volontairement faux, pour vérifier qu’ils savent échouer.</p>
+</section>
 <section id="strategie-de-test">
 <h2>Stratégie de test<a class="headerlink" href="#strategie-de-test" title="Lien vers cette rubrique"></a></h2>
-<div class="admonition-a-completer-par-agathe-etape-6 admonition">
-<p class="admonition-title">À compléter par Agathe (étape 6)</p>
+<section id="familles-de-tests">
+<h3>Familles de tests<a class="headerlink" href="#familles-de-tests" title="Lien vers cette rubrique"></a></h3>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-number">Tableau 14 </span><span class="caption-text">Les 31 tests par famille</span><a class="headerlink" href="#id1" title="Lien vers ce tableau"></a></caption>
+<colgroup>
+<col style="width: 21.0%" />
+<col style="width: 9.0%" />
+<col style="width: 25.0%" />
+<col style="width: 45.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Famille</p></th>
+<th class="head"><p>Nombre</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>But</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Simulation</p></td>
+<td><p>5</p></td>
+<td><p>unitaire, Python</p></td>
+<td><p>vérifier la simulation qui sert de référence</p></td>
+</tr>
+<tr class="row-odd"><td><p>Modèles en C++</p></td>
+<td><p>11</p></td>
+<td><p>unitaire, C++</p></td>
+<td><p>comparer le MGD et le MGI à la simulation</p></td>
+</tr>
+<tr class="row-even"><td><p>Modèles en Python</p></td>
+<td><p>10</p></td>
+<td><p>unitaire, Python</p></td>
+<td><p>faire la même comparaison en Python</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cohérence</p></td>
+<td><p>2</p></td>
+<td><p>comparaison</p></td>
+<td><p>vérifier que C++ et Python donnent <br>
+les mêmes nombres</p></td>
+</tr>
+<tr class="row-even"><td><p>Nœud de contrôle</p></td>
+<td><p>3</p></td>
+<td><p>intégration, ROS2</p></td>
+<td><p>vérifier les angles envoyés et le refus <br>
+des positions interdites</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="simulation-comme-reference">
+<h3>Simulation comme référence<a class="headerlink" href="#simulation-comme-reference" title="Lien vers cette rubrique"></a></h3>
+<p>Le résultat attendu doit venir d’une autre source que le code testé.
+Ici, la simulation MuJoCo amène les moteurs aux angles demandés, puis donne la position du stylo, sans utiliser les formules du MGD et du MGI.</p>
+<p>Elle lit toutefois les mêmes longueurs de barres que les modèles (fichier <code class="docutils literal notranslate"><span class="pre">five_bars_description/config/geometry.yaml</span></code>).
+Une longueur fausse n’est donc détectée que par le test de la position de repos, comparée à une cote de la CAO.</p>
+<p>Chaque tolérance est choisie au-dessus des imprécisions normales du calcul, et bien en dessous de l’erreur à détecter.
+Trop large, elle cacherait une vraie erreur ; trop serrée, elle ferait échouer un modèle juste.</p>
+<table class="docutils align-default" id="id2">
+<caption><span class="caption-number">Tableau 15 </span><span class="caption-text">Tolérances utilisées et justification</span><a class="headerlink" href="#id2" title="Lien vers ce tableau"></a></caption>
+<colgroup>
+<col style="width: 31.0%" />
+<col style="width: 17.0%" />
+<col style="width: 52.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Comparaison</p></th>
+<th class="head"><p>Écart accepté</p></th>
+<th class="head"><p>Raison du choix</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Position du stylo : <br>
+MGD et simulation</p></td>
+<td><p>0,1 mm</p></td>
+<td><p>Les deux calculent la même position : seuls restent <br>
+les arrondis et le petit écart de fermeture <br>
+des barres dans la simulation.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Angles : <br>
+MGI et simulation</p></td>
+<td><p>0,001 rad (0,06°)</p></td>
+<td><p>Une petite erreur de position donne une erreur <br>
+d’angle, plus grande si le bras de levier est court.</p></td>
+</tr>
+<tr class="row-even"><td><p>Stylo arrivé sur la cible, <br>
+en simulation</p></td>
+<td><p>0,5 mm</p></td>
+<td><p>S’y ajoute l’erreur des moteurs simulés, qui <br>
+n’atteignent pas exactement leur consigne.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Position de repos : <br>
+simulation et CAO</p></td>
+<td><p>1 mm</p></td>
+<td><p>Précision de la mesure faite sur la CAO.</p></td>
+</tr>
+<tr class="row-even"><td><p>Aller-retour <br>
+MGD puis MGI</p></td>
+<td><p>10<sup>-9</sup> rad</p></td>
+<td><p>Aucune simulation : deux formules enchaînées, <br>
+seuls les arrondis sont admis.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Version C++ et <br>
+version Python</p></td>
+<td><p>10<sup>-12</sup> (m ou rad)</p></td>
+<td><p>Mêmes formules dans les deux langages : seuls les <br>
+arrondis diffèrent (1,6 × 10<sup>-15</sup> au plus mesuré).</p></td>
+</tr>
+</tbody>
+</table>
+<p>Les cinq premières valeurs sont fournies et justifiées par le cours (voir <a class="reference internal" href="../c03_test_your_code/p03s04_use_simulation_to_write_tests.html#use-simulation-to-write-tests"><span class="std std-ref">Utiliser la simulation pour écrire des tests</span></a>).
+La dernière est un choix du projet, pour le test de cohérence ajouté.</p>
+</section>
+<section id="verification-des-limites-des-moteurs">
+<span id="five-bars-tests-limits"></span><h3>Vérification des limites des moteurs<a class="headerlink" href="#verification-des-limites-des-moteurs" title="Lien vers cette rubrique"></a></h3>
+<p><strong>Choix retenu : les limites sont vérifiées dans le nœud de contrôle, pas dans le MGI.</strong></p>
 <ul class="simple">
-<li><p>parties testées, outils et critères de réussite</p></li>
+<li><p>Le MGI reste un calcul géométrique : il indique si les barres peuvent atteindre un point.</p></li>
+<li><p>Le nœud distingue ainsi un point « inatteignable » d’un point « hors limites » (voir <a class="reference internal" href="p50s05_ros2_package.html#five-bars-ros2-package"><span class="std std-ref">Package ROS2 de contrôle</span></a>).</p></li>
+<li><p>En contrepartie, un programme qui utilise le MGI sans le nœud doit vérifier les limites lui-même.</p></li>
 </ul>
+<p>Les débattements des moteurs sont écrits en radians dans <code class="docutils literal notranslate"><span class="pre">five_bars_description/config/geometry.yaml</span></code> :</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">limits</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">q1</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">0.5236</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">2.9671</span><span class="p p-Indicator">]</span><span class="w">  </span><span class="c1"># [30°, 170°]</span>
+<span class="w">  </span><span class="nt">q4</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">0.1745</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">2.6180</span><span class="p p-Indicator">]</span><span class="w">  </span><span class="c1"># [10°, 150°]</span>
+</pre></div>
 </div>
+<p>Au démarrage, le nœud reçoit ces valeurs comme paramètres : <code class="docutils literal notranslate"><span class="pre">limits.q1</span></code> et <code class="docutils literal notranslate"><span class="pre">limits.q4</span></code>, chacun sous la forme <code class="docutils literal notranslate"><span class="pre">[minimum,</span> <span class="pre">maximum]</span></code>.
+Pour chaque position demandée, il compare ensuite les angles calculés par le MGI à ces bornes :</p>
+<div class="literal-block-wrapper docutils container" id="id3">
+<div class="code-block-caption"><span class="caption-number">Code source 4 </span><span class="caption-text">Contrôle des limites dans la fonction <code class="docutils literal notranslate"><span class="pre">onTarget</span></code> du nœud</span><a class="headerlink" href="#id3" title="Lien vers ce code"></a></div>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">lim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">params_</span><span class="p">.</span><span class="n">limits</span><span class="p">;</span>
+<span class="k">const</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">q1_ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">q</span><span class="o">-&gt;</span><span class="n">q1</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">lim</span><span class="p">.</span><span class="n">q1</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">q</span><span class="o">-&gt;</span><span class="n">q1</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">lim</span><span class="p">.</span><span class="n">q1</span><span class="p">[</span><span class="mi">1</span><span class="p">];</span>
+<span class="k">const</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">q4_ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">q</span><span class="o">-&gt;</span><span class="n">q4</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">lim</span><span class="p">.</span><span class="n">q4</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">q</span><span class="o">-&gt;</span><span class="n">q4</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">lim</span><span class="p">.</span><span class="n">q4</span><span class="p">[</span><span class="mi">1</span><span class="p">];</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">q1_ok</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="n">q4_ok</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">RCLCPP_WARN</span><span class="p">(</span>
+<span class="w">    </span><span class="n">get_logger</span><span class="p">(),</span><span class="w"> </span><span class="s">"Cible refusée : hors limites (q1=%.3f, q4=%.3f)"</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="o">-&gt;</span><span class="n">q1</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="o">-&gt;</span><span class="n">q4</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">q1_ok</span></code> et <code class="docutils literal notranslate"><span class="pre">q4_ok</span></code> sont vrais si l’angle est compris entre son minimum et son maximum, bornes incluses.</p></li>
+<li><p>Si l’un des deux est faux, le nœud affiche un avertissement et s’arrête avec <code class="docutils literal notranslate"><span class="pre">return</span></code>, avant la publication : les moteurs ne reçoivent rien.</p></li>
+</ul>
+<p>Deux tests couvrent cette règle : <code class="docutils literal notranslate"><span class="pre">DrawingTargetsRespectJointLimits</span></code> pour la zone de dessin et <code class="docutils literal notranslate"><span class="pre">test_target_outside_joint_limits_is_refused</span></code> pour le nœud.</p>
+</section>
 </section>
 <section id="execution-des-tests">
 <h2>Exécution des tests<a class="headerlink" href="#execution-des-tests" title="Lien vers cette rubrique"></a></h2>
-<div class="admonition-a-completer-par-agathe-etape-6 admonition">
-<p class="admonition-title">À compléter par Agathe (étape 6)</p>
+<section id="lancer-tous-les-tests">
+<h3>Lancer tous les tests<a class="headerlink" href="#lancer-tous-les-tests" title="Lien vers cette rubrique"></a></h3>
+<p>Depuis la racine du dépôt :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>mujoco/five_bars_ws
+docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>docker/docker-compose.yml<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="nb">test</span>
+</pre></div>
+</div>
+<p>Cette commande compile le projet, lance les 31 tests et copie les rapports dans le dossier <code class="docutils literal notranslate"><span class="pre">mujoco/five_bars_ws/test_results</span></code>.
+Ce dossier est créé au premier lancement et n’est pas suivi par git.</p>
+</section>
+<section id="lancer-les-tests-d-un-package">
+<span id="five-bars-tests-shell"></span><h3>Lancer les tests d’un package<a class="headerlink" href="#lancer-les-tests-d-un-package" title="Lien vers cette rubrique"></a></h3>
+<p>Ouvrir un terminal dans le conteneur, depuis la racine du dépôt :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>mujoco/five_bars_ws
+docker/start.sh
+</pre></div>
+</div>
+<p>Puis, dans ce terminal :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>colcon<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--packages-select<span class="w"> </span>five_bars_kinematics
+colcon<span class="w"> </span>test-result<span class="w"> </span>--verbose
+</pre></div>
+</div>
+<p>Les packages testés sont <code class="docutils literal notranslate"><span class="pre">five_bars_mujoco</span></code>, <code class="docutils literal notranslate"><span class="pre">five_bars_kinematics</span></code> et <code class="docutils literal notranslate"><span class="pre">five_bars_control</span></code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
 <ul class="simple">
-<li><p>commandes à lancer</p></li>
+<li><p>Après une modification du code C++, relancer <code class="docutils literal notranslate"><span class="pre">colcon</span> <span class="pre">build</span></code> avant les tests.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">colcon</span> <span class="pre">test-result</span></code> annonce <strong>35</strong> tests pour tout le projet : il compte en plus 4 programmes de test entiers.</p></li>
+<li><p>Il relit aussi les résultats des lancements précédents.</p></li>
 </ul>
 </div>
 </section>
-<section id="resultats">
-<h2>Résultats<a class="headerlink" href="#resultats" title="Lien vers cette rubrique"></a></h2>
-<div class="admonition-a-completer-par-agathe-etape-6 admonition">
-<p class="admonition-title">À compléter par Agathe (étape 6)</p>
-<ul class="simple">
-<li><p>résultats obtenus, date et version du code testée</p></li>
-</ul>
+</section>
+<section id="liste-des-tests">
+<h2>Liste des tests<a class="headerlink" href="#liste-des-tests" title="Lien vers cette rubrique"></a></h2>
+<p>Chaque test peut être lancé <strong>seul</strong>, dans le terminal du conteneur (voir <a class="reference internal" href="#five-bars-tests-shell"><span class="std std-ref">Lancer les tests d’un package</span></a>).
+Dans les commandes, remplacer <code class="docutils literal notranslate"><span class="pre">&lt;nom_du_test&gt;</span></code> par un nom du tableau.</p>
+<p>Dans les tableaux, les <strong>16 configurations</strong> combinent <span class="math notranslate nohighlight">\(q_1\)</span> = 90, 110, 130, 150° et <span class="math notranslate nohighlight">\(q_4\)</span> = 20, 40, 60, 80°.
+Les <strong>12 points de la zone de dessin</strong> combinent x = 2, 4, 6, 8 cm et y = 13, 15, 17 cm.</p>
+<section id="simulation-5-tests">
+<h3>Simulation (5 tests)<a class="headerlink" href="#simulation-5-tests" title="Lien vers cette rubrique"></a></h3>
+<p>Fichier : <code class="docutils literal notranslate"><span class="pre">src/five_bars_mujoco/test/test_sim.py</span></code></p>
+<table class="docutils align-default" id="id4">
+<caption><span class="caption-number">Tableau 16 </span><span class="caption-text">Tests de la classe <code class="docutils literal notranslate"><span class="pre">TestFiveBarsSim</span></code></span><a class="headerlink" href="#id4" title="Lien vers ce tableau"></a></caption>
+<colgroup>
+<col style="width: 48.0%" />
+<col style="width: 52.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Test</p></th>
+<th class="head"><p>Ce qu’il vérifie</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_home_is_closed</span></code></p></td>
+<td><p>Au repos, les deux avant-bras se rejoignent en <span class="math notranslate nohighlight">\(A_3\)</span> <br>
+(écart inférieur à 10<sup>-9</sup> m).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_settle_reaches_command_and_keeps_chain_closed</span></code></p></td>
+<td><p>Pour 3 consignes, les moteurs simulés atteignent <br>
+les angles demandés et les barres restent jointes.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_command_is_saturated</span></code></p></td>
+<td><p>Une consigne excessive (10 et -10 rad) est ramenée <br>
+aux limites des moteurs.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_kinematic_closure_matches_dynamic_simulation</span></code></p></td>
+<td><p>Le calcul direct de la position des barres donne <br>
+les mêmes angles que la simulation du mouvement.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_unreachable_configuration_is_reported</span></code></p></td>
+<td><p>Des angles qui croisent les bras (30° et 150°) sont <br>
+signalés comme impossibles.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>src/five_bars_mujoco/test/test_sim.py<span class="w"> </span>TestFiveBarsSim.&lt;nom_du_test&gt;
+</pre></div>
 </div>
+</section>
+<section id="modeles-geometriques-en-c-11-tests">
+<h3>Modèles géométriques en C++ (11 tests)<a class="headerlink" href="#modeles-geometriques-en-c-11-tests" title="Lien vers cette rubrique"></a></h3>
+<p>Fichier : <code class="docutils literal notranslate"><span class="pre">src/five_bars_kinematics/test/test_kinematics.cpp</span></code></p>
+<table class="docutils align-default" id="id5">
+<caption><span class="caption-number">Tableau 17 </span><span class="caption-text">Tests C++</span><a class="headerlink" href="#id5" title="Lien vers ce tableau"></a></caption>
+<colgroup>
+<col style="width: 17.0%" />
+<col style="width: 37.0%" />
+<col style="width: 46.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Groupe</p></th>
+<th class="head"><p>Test</p></th>
+<th class="head"><p>Ce qu’il vérifie</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SimulationHarness</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">HomePenPositionMatchesCad</span></code></p></td>
+<td><p>Au repos, le stylo simulé est à 1 mm près <br>
+à la position mesurée sur la CAO : <br>
+(73,45 ; 202,20) mm.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SimulationHarness</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SimulationTracksCommands</span></code></p></td>
+<td><p>Pour la consigne (120° ; 50°), les moteurs <br>
+simulés atteignent ces angles.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ForwardKinematics</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">HomeConfiguration</span></code></p></td>
+<td><p>Au repos, le MGD donne la même position du <br>
+stylo que la simulation.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ForwardKinematics</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">MatchesMujocoSimulation</span></code></p></td>
+<td><p>Même comparaison pour les <br>
+16 configurations.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ForwardKinematics</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PenOffsetIsTakenIntoAccount</span></code></p></td>
+<td><p>Le MGD place le stylo à la bonne distance <br>
+de l’articulation <span class="math notranslate nohighlight">\(A_3\)</span>, et non sur elle.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ForwardKinematics</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">UnassemblableConfigurationReturnsNullopt</span></code></p></td>
+<td><p>Le MGD trouve une solution pour <br>
+(110° ; 60°) et n’en renvoie aucune pour <br>
+(30° ; 150°), où les barres ne peuvent pas <br>
+se rejoindre.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">InverseKinematics</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">MatchesMujocoSimulation</span></code></p></td>
+<td><p>Pour les 16 configurations, le MGI <br>
+retrouve les angles des moteurs à partir <br>
+de la position simulée du stylo.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">InverseKinematics</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ReachesTargetsInSimulation</span></code></p></td>
+<td><p>Pour les 12 points de la zone de dessin, <br>
+les angles du MGI amènent bien le stylo <br>
+simulé sur le point.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">InverseKinematics</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">InverseOfForwardIsIdentity</span></code></p></td>
+<td><p>Appliquer le MGD puis le MGI redonne les <br>
+angles de départ, pour les <br>
+16 configurations.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">InverseKinematics</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">UnreachablePointReturnsNullopt</span></code></p></td>
+<td><p>Le MGI trouve une solution pour (7 ; 17) <br>
+cm et n’en renvoie aucune pour un point <br>
+trop loin (50 ; 50) cm ou trop près <br>
+(0 ; 0).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">InverseKinematics</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">DrawingTargetsRespectJointLimits</span></code></p></td>
+<td><p>Pour les 12 points de la zone de dessin, <br>
+les angles du MGI respectent les limites <br>
+des moteurs.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./build/five_bars_kinematics/test_kinematics_cpp<span class="w"> </span>--gtest_filter<span class="o">=</span>&lt;groupe&gt;.&lt;nom_du_test&gt;
+</pre></div>
+</div>
+</section>
+<section id="modeles-geometriques-en-python-10-tests">
+<h3>Modèles géométriques en Python (10 tests)<a class="headerlink" href="#modeles-geometriques-en-python-10-tests" title="Lien vers cette rubrique"></a></h3>
+<p>Fichier : <code class="docutils literal notranslate"><span class="pre">src/five_bars_kinematics/test/test_kinematics.py</span></code></p>
+<p>Ces tests font les mêmes vérifications que les 10 premiers tests C++, dans le même ordre, sur la version Python des modèles.</p>
+<table class="docutils align-default" id="id6">
+<caption><span class="caption-number">Tableau 18 </span><span class="caption-text">Tests Python</span><a class="headerlink" href="#id6" title="Lien vers ce tableau"></a></caption>
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 66.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Classe</p></th>
+<th class="head"><p>Test</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TestSimulationHarness</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">test_home_pen_position_matches_cad</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TestSimulationHarness</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">test_simulation_tracks_commands</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TestForwardKinematics</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">test_home_configuration</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TestForwardKinematics</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">test_matches_mujoco_simulation</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TestForwardKinematics</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">test_pen_offset_is_taken_into_account</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TestForwardKinematics</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">test_unassemblable_configuration_returns_none</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TestInverseKinematics</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">test_matches_mujoco_simulation</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TestInverseKinematics</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">test_reaches_targets_in_simulation</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TestInverseKinematics</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">test_inverse_of_forward_is_identity</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TestInverseKinematics</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">test_unreachable_point_returns_none</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>src/five_bars_kinematics/test/test_kinematics.py<span class="w"> </span>&lt;classe&gt;.&lt;nom_du_test&gt;
+</pre></div>
+</div>
+<p>Le test des limites n’existe qu’en C++, la version utilisée par le nœud.</p>
+</section>
+<section id="coherence-entre-c-et-python-2-tests">
+<h3>Cohérence entre C++ et Python (2 tests)<a class="headerlink" href="#coherence-entre-c-et-python-2-tests" title="Lien vers cette rubrique"></a></h3>
+<p>Fichier : <code class="docutils literal notranslate"><span class="pre">src/five_bars_kinematics/test/test_cpp_python_consistency.py</span></code></p>
+<table class="docutils align-default" id="id7">
+<caption><span class="caption-number">Tableau 19 </span><span class="caption-text">Tests de la classe <code class="docutils literal notranslate"><span class="pre">TestCppPythonConsistency</span></code></span><a class="headerlink" href="#id7" title="Lien vers ce tableau"></a></caption>
+<colgroup>
+<col style="width: 36.0%" />
+<col style="width: 64.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Test</p></th>
+<th class="head"><p>Ce qu’il vérifie</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_forward_kinematics</span></code></p></td>
+<td><p>Les deux MGD donnent la même position, ou refusent tous les <br>
+deux, pour 225 couples d’angles couvrant la plage des moteurs.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_inverse_kinematics</span></code></p></td>
+<td><p>Les deux MGI donnent les mêmes angles, ou refusent tous les <br>
+deux, pour 972 points, atteignables ou non.</p></td>
+</tr>
+</tbody>
+</table>
+<p>La première commande indique où se trouve la version C++ compilée ; elle est à lancer une fois par terminal.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">FIVE_BARS_KINEMATICS_C_API</span><span class="o">=</span>build/five_bars_kinematics/libkinematics_c_api.so
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>src/five_bars_kinematics/test/test_cpp_python_consistency.py<span class="w"> </span>TestCppPythonConsistency.&lt;nom_du_test&gt;
+</pre></div>
+</div>
+</section>
+<section id="noeud-de-controle-3-tests">
+<h3>Nœud de contrôle (3 tests)<a class="headerlink" href="#noeud-de-controle-3-tests" title="Lien vers cette rubrique"></a></h3>
+<p>Fichier : <code class="docutils literal notranslate"><span class="pre">src/five_bars_control/test/test_control_node.py</span></code></p>
+<p>Le programme démarre le vrai nœud, lui envoie une position et lit les angles publiés.</p>
+<table class="docutils align-default" id="id8">
+<caption><span class="caption-number">Tableau 20 </span><span class="caption-text">Tests de la classe <code class="docutils literal notranslate"><span class="pre">TestControlNode</span></code></span><a class="headerlink" href="#id8" title="Lien vers ce tableau"></a></caption>
+<colgroup>
+<col style="width: 44.0%" />
+<col style="width: 56.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Test</p></th>
+<th class="head"><p>Ce qu’il vérifie</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_valid_target_is_sent_to_motors</span></code></p></td>
+<td><p>Pour 2 positions valides, le nœud publie une seule <br>
+commande, avec les angles attendus dans l’ordre <span class="math notranslate nohighlight">\(q_1\)</span>, <span class="math notranslate nohighlight">\(q_4\)</span>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_target_outside_joint_limits_is_refused</span></code></p></td>
+<td><p>Pour 4 positions hors limites, le nœud répond <br>
+« hors limites » et ne publie rien. Chaque position <br>
+dépasse une seule des 4 limites : un échec indique donc <br>
+laquelle est mal contrôlée.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_unreachable_target_is_refused</span></code></p></td>
+<td><p>Pour (50 ; 50) cm, le nœud répond « inatteignable » et <br>
+ne publie rien.</p></td>
+</tr>
+</tbody>
+</table>
+<p>La première commande indique où se trouve le nœud compilé ; elle est à lancer une fois par terminal.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">FIVE_BARS_CONTROL_NODE</span><span class="o">=</span>build/five_bars_control/five_bars_control_node
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>src/five_bars_control/test/test_control_node.py<span class="w"> </span>TestControlNode.&lt;nom_du_test&gt;
+</pre></div>
+</div>
+<p>Ces tests utilisent un réseau ROS2 séparé (<code class="docutils literal notranslate"><span class="pre">ROS_DOMAIN_ID</span></code> 87), pour ne pas commander un robot ou une simulation déjà en marche.</p>
+</section>
+</section>
+<section id="resultats-et-analyse">
+<h2>Résultats et analyse<a class="headerlink" href="#resultats-et-analyse" title="Lien vers cette rubrique"></a></h2>
+<section id="comparaison-des-versions-du-code">
+<h3>Comparaison des versions du code<a class="headerlink" href="#comparaison-des-versions-du-code" title="Lien vers cette rubrique"></a></h3>
+<p>La suite actuelle de 31 tests a été lancée sur trois états du code.
+Elle en comptait 25 au début du projet ; les tests des limites, de cohérence et du nœud ont été ajoutés ensuite.</p>
+<table class="docutils align-default" id="id9">
+<caption><span class="caption-number">Tableau 21 </span><span class="caption-text">Tests réussis selon l’avancement du code</span><a class="headerlink" href="#id9" title="Lien vers ce tableau"></a></caption>
+<colgroup>
+<col style="width: 31.0%" />
+<col style="width: 23.0%" />
+<col style="width: 23.0%" />
+<col style="width: 23.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Famille</p></th>
+<th class="head"><p>État initial <br>
+(modèles vides)</p></th>
+<th class="head"><p>MGD seul</p></th>
+<th class="head"><p>Version actuelle <br>
+(MGD et MGI)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Simulation</p></td>
+<td><p>5 sur 5</p></td>
+<td><p>5 sur 5</p></td>
+<td><p>5 sur 5</p></td>
+</tr>
+<tr class="row-odd"><td><p>Modèles en C++</p></td>
+<td><p>2 sur 11</p></td>
+<td><p>6 sur 11</p></td>
+<td><p>11 sur 11</p></td>
+</tr>
+<tr class="row-even"><td><p>Modèles en Python</p></td>
+<td><p>2 sur 10</p></td>
+<td><p>6 sur 10</p></td>
+<td><p>10 sur 10</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cohérence</p></td>
+<td><p>0 sur 2</p></td>
+<td><p>1 sur 2</p></td>
+<td><p>2 sur 2</p></td>
+</tr>
+<tr class="row-even"><td><p>Nœud de contrôle</p></td>
+<td><p>0 sur 3</p></td>
+<td><p>0 sur 3</p></td>
+<td><p>3 sur 3</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Total</strong></p></td>
+<td><p><strong>9 sur 31</strong></p></td>
+<td><p><strong>18 sur 31</strong></p></td>
+<td><p><strong>31 sur 31</strong></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><strong>État initial :</strong> les 9 tests réussis vérifient seulement la simulation.</p></li>
+<li><p><strong>MGD seul :</strong> les 13 échecs restants ont tous besoin du MGI, y compris ceux du nœud.</p></li>
+<li><p><strong>Version actuelle :</strong> le MGD, le MGI et le nœud passent tous leurs tests.</p></li>
+</ul>
+</section>
+<section id="detection-d-erreurs-volontaires">
+<h3>Détection d’erreurs volontaires<a class="headerlink" href="#detection-d-erreurs-volontaires" title="Lien vers cette rubrique"></a></h3>
+<p>Quatre erreurs ont été introduites une par une dans le code, puis retirées, pour vérifier que les tests les détectent.</p>
+<p><strong>1. Décalage du stylo oublié</strong>, dans la fonction <code class="docutils literal notranslate"><span class="pre">forwardKinematics</span></code> de <code class="docutils literal notranslate"><span class="pre">five_bars_kinematics/src/kinematics.cpp</span></code> :</p>
+<div class="highlight-diff notranslate"><div class="highlight"><pre><span></span><span class="gd">-  p.x = x3 + g.pen_dx * u2x - g.pen_dy * u2y;</span>
+<span class="gd">-  p.y = y3 + g.pen_dx * u2y + g.pen_dy * u2x;</span>
+<span class="gi">+  p.x = x3;</span>
+<span class="gi">+  p.y = y3;</span>
+</pre></div>
+</div>
+<p>Le MGD donne alors la position de l’articulation <span class="math notranslate nohighlight">\(A_3\)</span> au lieu de celle du stylo, soit 26,4 mm d’écart.
+Le programme compile et la position reste plausible. Cinq tests échouent :</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ForwardKinematics.HomeConfiguration</span></code>, <code class="docutils literal notranslate"><span class="pre">ForwardKinematics.MatchesMujocoSimulation</span></code> et <code class="docutils literal notranslate"><span class="pre">ForwardKinematics.PenOffsetIsTakenIntoAccount</span></code> : le MGD ne correspond plus à la simulation, pour les 16 configurations testées ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">InverseKinematics.InverseOfForwardIsIdentity</span></code> : le MGI ne retrouve plus les angles de départ ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TestCppPythonConsistency.test_forward_kinematics</span></code> : le C++ ne donne plus la même position que le Python, resté juste, pour 224 couples d’angles sur 225.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">InverseKinematics.MatchesMujocoSimulation</span></code> réussit toujours : l’erreur est donc dans le MGD, pas dans le MGI.</p>
+<p><strong>2. Erreurs dans le nœud</strong>, dans la fonction <code class="docutils literal notranslate"><span class="pre">onTarget</span></code> de <code class="docutils literal notranslate"><span class="pre">five_bars_control/src/five_bars_control_node.cpp</span></code> :</p>
+<table class="docutils align-default" id="id10">
+<caption><span class="caption-number">Tableau 22 </span><span class="caption-text">Erreurs introduites dans le nœud</span><a class="headerlink" href="#id10" title="Lien vers ce tableau"></a></caption>
+<colgroup>
+<col style="width: 40.0%" />
+<col style="width: 60.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Modification</p></th>
+<th class="head"><p>Tests de <code class="docutils literal notranslate"><span class="pre">TestControlNode</span></code> en échec</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Limites non vérifiées : <br>
+<code class="docutils literal notranslate"><span class="pre">q1_ok</span> <span class="pre">=</span> <span class="pre">true</span></code> et <code class="docutils literal notranslate"><span class="pre">q4_ok</span> <span class="pre">=</span> <span class="pre">true</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">test_target_outside_joint_limits_is_refused</span></code>, <br>
+pour ses 4 positions</p></td>
+</tr>
+<tr class="row-odd"><td><p>Minimum de <span class="math notranslate nohighlight">\(q_4\)</span> oublié : <br>
+<code class="docutils literal notranslate"><span class="pre">q4_ok</span> <span class="pre">=</span> <span class="pre">q-&gt;q4</span> <span class="pre">&lt;=</span> <span class="pre">lim.q4[1]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">test_target_outside_joint_limits_is_refused</span></code>, <br>
+pour la seule position « q4 trop petit »</p></td>
+</tr>
+<tr class="row-even"><td><p>Angles inversés : <br>
+<code class="docutils literal notranslate"><span class="pre">command.data</span> <span class="pre">=</span> <span class="pre">{q-&gt;q4,</span> <span class="pre">q-&gt;q1}</span></code></p></td>
+<td><p>les 3 tests, car chacun vérifie aussi <br>
+les angles envoyés pour une position valide</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="fiabilite-des-tests">
+<h3>Fiabilité des tests<a class="headerlink" href="#fiabilite-des-tests" title="Lien vers cette rubrique"></a></h3>
+<p>Les essais suivants modifient les tests ou la simulation, et non les modèles, pour comprendre ce qui rend un test fiable.
+Ils ont été faits avec les 10 tests C++ et les 10 tests Python présents au début du projet.</p>
+<section id="longueur-de-barre-fausse">
+<h4>Longueur de barre fausse<a class="headerlink" href="#longueur-de-barre-fausse" title="Lien vers cette rubrique"></a></h4>
+<p><strong>Question.</strong> Les tests détectent-ils une erreur dans les dimensions du robot ?</p>
+<p><strong>Modification</strong>, dans <code class="docutils literal notranslate"><span class="pre">five_bars_description/config/geometry.yaml</span></code>, suivie de <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">tools/generate_models.py</span></code> pour mettre à jour la simulation :</p>
+<div class="highlight-diff notranslate"><div class="highlight"><pre><span></span><span class="gd">-  l2: 0.157000</span>
+<span class="gi">+  l2: 0.146300</span>
+</pre></div>
+</div>
+<p><strong>Observation.</strong> Un seul test échoue en C++, <code class="docutils literal notranslate"><span class="pre">HomePenPositionMatchesCad</span></code>, ainsi que son équivalent en Python : le stylo est décalé de 9,8 mm en x et de 6,6 mm en y, pour 1 mm toléré.</p>
+<p><strong>Analyse.</strong> Les modèles et la simulation lisent la même longueur : ils se trompent ensemble et restent d’accord. Seul un test qui compare à une mesure extérieure, ici la CAO, voit l’erreur.</p>
+</section>
+<section id="choix-des-tolerances">
+<h4>Choix des tolérances<a class="headerlink" href="#choix-des-tolerances" title="Lien vers cette rubrique"></a></h4>
+<p><strong>Question.</strong> Quel est l’effet d’une tolérance trop large, ou relative au lieu d’absolue ?</p>
+<p><strong>Modification 1</strong>, dans <code class="docutils literal notranslate"><span class="pre">test_kinematics.cpp</span></code>, avec l’erreur du stylo placé en <span class="math notranslate nohighlight">\(A_3\)</span> :</p>
+<div class="highlight-diff notranslate"><div class="highlight"><pre><span></span><span class="gd">-constexpr double kPosTol = 1e-4;     // 0.1 mm</span>
+<span class="gi">+constexpr double kPosTol = 2e-3;     // 2 mm</span>
+</pre></div>
+</div>
+<p><strong>Observation.</strong> Dans <code class="docutils literal notranslate"><span class="pre">ForwardKinematics.MatchesMujocoSimulation</span></code>, 28 comparaisons sur 32 échouent, au lieu de 32. Quatre écarts en y, de 0,2 à 1,5 mm, ne sont plus signalés.</p>
+<p><strong>Modification 2</strong>, dans <code class="docutils literal notranslate"><span class="pre">test_home_configuration</span></code> de <code class="docutils literal notranslate"><span class="pre">test_kinematics.py</span></code> :</p>
+<div class="highlight-diff notranslate"><div class="highlight"><pre><span></span><span class="gd">-np.testing.assert_allclose(result, pen[:2], atol=POS_TOL)</span>
+<span class="gi">+np.testing.assert_allclose(result, pen[:2], rtol=POS_TOL)</span>
+</pre></div>
+</div>
+<p><strong>Observation.</strong> Le test réussit toujours, mais l’écart permis dépend maintenant de la position : par le calcul, il passe de 0,1 mm à 0,007 mm en x et 0,020 mm en y.</p>
+<p><strong>Analyse.</strong> Une tolérance trop large laisse passer une partie des erreurs. Pour une position, elle doit être absolue (<code class="docutils literal notranslate"><span class="pre">atol</span></code>) : une tolérance relative (<code class="docutils literal notranslate"><span class="pre">rtol</span></code>) tend vers 0 près de l’origine.</p>
+</section>
+<section id="remise-a-zero-de-la-simulation">
+<h4>Remise à zéro de la simulation<a class="headerlink" href="#remise-a-zero-de-la-simulation" title="Lien vers cette rubrique"></a></h4>
+<p><strong>Question.</strong> Que se passe-t-il si la simulation n’est pas remise à zéro avant chaque test ?</p>
+<p><strong>Modification</strong>, dans <code class="docutils literal notranslate"><span class="pre">test_kinematics.cpp</span></code> :</p>
+<div class="highlight-diff notranslate"><div class="highlight"><pre><span></span><span class="w"> </span>  void SetUp() override
+<span class="w"> </span>  {
+<span class="gd">-    sim_-&gt;reset();</span>
+<span class="w"> </span>    geometry_ = sim_-&gt;geometry();
+<span class="w"> </span>  }
+</pre></div>
+</div>
+<p>Les tests ont ensuite été lancés dans l’ordre normal, puis dans 8 ordres aléatoires (graines 1 à 8) :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./build/five_bars_kinematics/test_kinematics_cpp<span class="w"> </span>--gtest_shuffle<span class="w"> </span>--gtest_random_seed<span class="o">=</span><span class="m">1</span>
+</pre></div>
+</div>
+<p><strong>Observation.</strong> Les 10 tests réussissent dans l’ordre normal. En ordre aléatoire, <code class="docutils literal notranslate"><span class="pre">HomePenPositionMatchesCad</span></code> échoue dans 4 essais sur 8.</p>
+<p><strong>Analyse.</strong> Les tests partagent la même simulation. Sans remise à zéro, le test de la position de repos lit la position laissée par le test précédent. L’ordre normal cache ce défaut : chaque test doit être indépendant des autres.</p>
+</section>
+<section id="attente-de-la-stabilisation">
+<h4>Attente de la stabilisation<a class="headerlink" href="#attente-de-la-stabilisation" title="Lien vers cette rubrique"></a></h4>
+<p><strong>Question.</strong> Peut-on lire la position du stylo sans attendre que le robot simulé soit immobile ?</p>
+<p><strong>Modification</strong> : dans <code class="docutils literal notranslate"><span class="pre">mujoco_five_bars.hpp</span></code>, le maintien de 0,6 s est supprimé et l’attente réduite de 5000 à 5 pas. Dans <code class="docutils literal notranslate"><span class="pre">test_kinematics.cpp</span></code>, les vérifications de stabilité sont retirées :</p>
+<div class="highlight-diff notranslate"><div class="highlight"><pre><span></span><span class="gd">-    EXPECT_TRUE(sim_-&gt;settle(q1, q4)) &lt;&lt; "la simulation n'a pas convergé";</span>
+<span class="gd">-    EXPECT_LT(sim_-&gt;closureError(), 1e-6) &lt;&lt; "chaîne non fermée dans la simulation";</span>
+<span class="gi">+    sim_-&gt;settle(q1, q4);</span>
+</pre></div>
+</div>
+<p><strong>Observation.</strong> 4 tests sur 10 échouent, avec des écarts de 0,11 à 0,32 mm dans le test du MGD, pour 0,1 mm toléré.</p>
+<p><strong>Analyse.</strong> L’échec est trompeur : le modèle semble légèrement faux, alors que le robot simulé bouge encore. Vérifier la stabilisation avant de lire la position permet d’afficher la vraie cause.</p>
+</section>
+<section id="aller-retour-mgd-puis-mgi">
+<h4>Aller-retour MGD puis MGI<a class="headerlink" href="#aller-retour-mgd-puis-mgi" title="Lien vers cette rubrique"></a></h4>
+<p><strong>Question.</strong> Retrouver les angles de départ en appliquant le MGD puis le MGI suffit-il à valider les modèles ?</p>
+<p><strong>Réponse, par raisonnement et sans essai.</strong> Non. Si le décalage du stylo était oublié dans les deux modèles, les erreurs se compenseraient : l’aller-retour serait parfait et le robot dessinerait au mauvais endroit.</p>
+<p><strong>Analyse.</strong> <code class="docutils literal notranslate"><span class="pre">InverseOfForwardIsIdentity</span></code> vérifie que les deux modèles sont cohérents, pas qu’ils sont exacts. La comparaison avec la simulation reste nécessaire.</p>
+</section>
+</section>
+</section>
+<section id="tests-automatiques-sur-github">
+<h2>Tests automatiques sur GitHub<a class="headerlink" href="#tests-automatiques-sur-github" title="Lien vers cette rubrique"></a></h2>
+<section id="fonctionnement">
+<h3>Fonctionnement<a class="headerlink" href="#fonctionnement" title="Lien vers cette rubrique"></a></h3>
+<p>Le fichier <code class="docutils literal notranslate"><span class="pre">.github/workflows/ci.yml</span></code> compile le projet et lance les 31 tests à chaque envoi de code et à chaque pull request.</p>
+<ul class="simple">
+<li><p>La ligne <code class="docutils literal notranslate"><span class="pre">build-and-test</span></code> de la pull request est verte si tout réussit, rouge sinon.</p></li>
+<li><p>Le détail se lit dans l’onglet <em>Actions</em> du dépôt.</p></li>
+</ul>
+<p>Deux réglages de <code class="docutils literal notranslate"><span class="pre">ci.yml</span></code> rendent ce résultat fiable. Chacun a été retiré, avec une erreur volontaire dans le code (stylo placé en <span class="math notranslate nohighlight">\(A_3\)</span>, 5 tests sur 31 en échec), pour observer son effet.</p>
+<section id="option-return-code-on-test-failure">
+<h4>Option <code class="docutils literal notranslate"><span class="pre">--return-code-on-test-failure</span></code><a class="headerlink" href="#option-return-code-on-test-failure" title="Lien vers cette rubrique"></a></h4>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>colcon<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--event-handlers<span class="w"> </span>console_direct+<span class="w"> </span>--return-code-on-test-failure<span class="p">;</span><span class="w"> </span><span class="nv">ret</span><span class="o">=</span><span class="nv">$?</span>
+...
+<span class="nb">exit</span><span class="w"> </span><span class="nv">$ret</span>
+</pre></div>
+</div>
+<p><strong>Rôle.</strong> GitHub ne lit pas les tests : il regarde seulement le code de retour de la commande, 0 pour un succès, une autre valeur pour un échec.
+Par défaut, <code class="docutils literal notranslate"><span class="pre">colcon</span> <span class="pre">test</span></code> renvoie 0 dès que les tests ont pu être lancés, même si certains échouent. Avec l’option, il renvoie une erreur dès qu’un test échoue.
+Ce code est gardé dans <code class="docutils literal notranslate"><span class="pre">ret</span></code>, le temps de copier les résultats, puis renvoyé à GitHub par <code class="docutils literal notranslate"><span class="pre">exit</span> <span class="pre">$ret</span></code>.</p>
+<p><strong>Question.</strong> Sans cette option, <code class="docutils literal notranslate"><span class="pre">build-and-test</span></code> est-il vert ou rouge ?</p>
+<p><strong>Observation.</strong> 5 tests échouent dans les deux cas. <code class="docutils literal notranslate"><span class="pre">build-and-test</span></code> est rouge avec l’option et <strong>vert sans elle</strong>.</p>
+<p><strong>Analyse.</strong> C’est la panne la plus grave : une erreur peut être fusionnée sans que personne ne la remarque.</p>
+</section>
+<section id="condition-if-always">
+<h4>Condition <code class="docutils literal notranslate"><span class="pre">if:</span> <span class="pre">always()</span></code><a class="headerlink" href="#condition-if-always" title="Lien vers cette rubrique"></a></h4>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Rapport de tests</span>
+<span class="w">  </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">always()</span>
+<span class="nn">...</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Archive des résultats</span>
+<span class="w">  </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">always()</span>
+</pre></div>
+</div>
+<p><strong>Rôle.</strong> Par défaut, GitHub saute les étapes qui suivent un échec. <code class="docutils literal notranslate"><span class="pre">if:</span> <span class="pre">always()</span></code> exécute l’étape dans tous les cas.
+Elle est placée sur les deux étapes qui suivent les tests : la publication du rapport et l’archivage des résultats.</p>
+<p><strong>Question.</strong> Que devient le rapport si les deux <code class="docutils literal notranslate"><span class="pre">if:</span> <span class="pre">always()</span></code> sont retirés et que des tests échouent ?</p>
+<p><strong>Observation.</strong> <code class="docutils literal notranslate"><span class="pre">build-and-test</span></code> est bien rouge, mais les deux étapes sont ignorées : il n’y a ni rapport, ni archive <code class="docutils literal notranslate"><span class="pre">test-results</span></code>.</p>
+<p><strong>Analyse.</strong> Le rapport disparaît au moment où il est utile. Il ne reste que le journal brut pour trouver les tests en échec.</p>
+<p>Les deux réglages sont complémentaires : le premier donne le bon verdict, le second permet de le comprendre.</p>
+</section>
+</section>
+<section id="correction-du-rapport-de-tests">
+<h3>Correction du rapport de tests<a class="headerlink" href="#correction-du-rapport-de-tests" title="Lien vers cette rubrique"></a></h3>
+<p>Au premier passage, GitHub affichait <strong>26 tests au lieu de 31</strong>.</p>
+<ul class="simple">
+<li><p><strong>Cause :</strong> les 5 tests de <code class="docutils literal notranslate"><span class="pre">five_bars_mujoco</span></code> rangent leur résultat dans <code class="docutils literal notranslate"><span class="pre">build/five_bars_mujoco/pytest.xml</span></code>, un emplacement que la commande de copie oubliait.</p></li>
+<li><p><strong>Correction :</strong> <code class="docutils literal notranslate"><span class="pre">build/*/pytest.xml</span></code> a été ajouté dans <code class="docutils literal notranslate"><span class="pre">ci.yml</span></code> et dans <code class="docutils literal notranslate"><span class="pre">docker-compose.yml</span></code>, qui doivent rester identiques.</p></li>
+<li><p><strong>Résultat :</strong> le rapport affiche 31 tests. Le verdict était déjà juste, car il vient de <code class="docutils literal notranslate"><span class="pre">colcon</span> <span class="pre">test</span></code> et non du rapport.</p></li>
+</ul>
+</section>
+<section id="image-docker">
+<h3>Image Docker<a class="headerlink" href="#image-docker" title="Lien vers cette rubrique"></a></h3>
+<p>Cette partie répond à deux exercices du cours (voir <a class="reference internal" href="../c03_test_your_code/p03s05_create_CI_for_automatically_runing_your_tests.html#create-ci-for-tests"><span class="std std-ref">Exécuter les tests automatiquement : l’intégration continue</span></a>).</p>
+<section id="cache-et-ordre-des-etapes">
+<h4>Cache et ordre des étapes<a class="headerlink" href="#cache-et-ordre-des-etapes" title="Lien vers cette rubrique"></a></h4>
+<p><strong>Question.</strong> Combien de temps prend la construction de l’image quand seul un commentaire du code a changé ? Que se passerait-il si la ligne <code class="docutils literal notranslate"><span class="pre">COPY</span> <span class="pre">src</span> <span class="pre">/ws/src</span></code> était placée juste après le <code class="docutils literal notranslate"><span class="pre">FROM</span></code> de l’étage <code class="docutils literal notranslate"><span class="pre">base</span></code> ?</p>
+<p><strong>Modification</strong>, dans <code class="docutils literal notranslate"><span class="pre">docker/Dockerfile</span></code>, pour comparer les deux ordres :</p>
+<div class="highlight-diff notranslate"><div class="highlight"><pre><span></span><span class="w"> </span>FROM ros:${ROS_DISTRO}-ros-base AS base
+<span class="gi">+COPY src /ws/src</span>
+<span class="w"> </span>...
+<span class="w"> </span>FROM base AS ci
+<span class="gd">-COPY src /ws/src</span>
+</pre></div>
+</div>
+<p>Dans les deux cas, un commentaire de <code class="docutils literal notranslate"><span class="pre">kinematics.cpp</span></code> a ensuite été modifié, puis l’image reconstruite.</p>
+<p><strong>Observation.</strong> Sur GitHub, la première construction, sans cache, dure 134 s. Après la modification du commentaire :</p>
+<table class="docutils align-default" id="id11">
+<caption><span class="caption-number">Tableau 23 </span><span class="caption-text">Étapes refaites après une modification du code</span><a class="headerlink" href="#id11" title="Lien vers ce tableau"></a></caption>
+<colgroup>
+<col style="width: 44.0%" />
+<col style="width: 28.0%" />
+<col style="width: 28.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Étape</p></th>
+<th class="head"><p>Code copié après <br>
+les outils (retenu)</p></th>
+<th class="head"><p>Code copié <br>
+au début</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Installer les paquets ROS2</p></td>
+<td><p>reprise du cache</p></td>
+<td><p>refaite</p></td>
+</tr>
+<tr class="row-odd"><td><p>Installer MuJoCo</p></td>
+<td><p>reprise du cache</p></td>
+<td><p>refaite</p></td>
+</tr>
+<tr class="row-even"><td><p>Compiler le projet</p></td>
+<td><p>refaite</p></td>
+<td><p>refaite</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Durée totale sur GitHub</strong> (1 essai)</p></td>
+<td><p><strong>83 s</strong></p></td>
+<td><p><strong>120 s</strong></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Durée totale sur un ordinateur du projet</strong> <br>
+(moyenne de 3 et 2 essais)</p></td>
+<td><p><strong>69 s</strong></p></td>
+<td><p><strong>276 s</strong></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Analyse.</strong> Docker garde le résultat de chaque étape dans un cache. Quand une étape change, il la refait, <strong>ainsi que toutes les suivantes</strong>.
+Le code change souvent, les outils rarement : le code est donc copié après l’installation des outils.
+L’écart dépend surtout du temps d’installation des paquets, plus long sur l’ordinateur du projet que sur GitHub.</p>
+</section>
+<section id="version-de-mujoco">
+<h4>Version de MuJoCo<a class="headerlink" href="#version-de-mujoco" title="Lien vers cette rubrique"></a></h4>
+<p><strong>Question.</strong> Les tests passent-ils avec la dernière version de MuJoCo ? Quel est l’intérêt, et le risque, de ne pas fixer cette version ?</p>
+<p><strong>Modification</strong>, dans <code class="docutils literal notranslate"><span class="pre">docker/Dockerfile</span></code> :</p>
+<div class="highlight-diff notranslate"><div class="highlight"><pre><span></span><span class="gd">-ARG MUJOCO_VERSION=4.0.1</span>
+<span class="gi">+ARG MUJOCO_VERSION=4.2.0</span>
+</pre></div>
+</div>
+<p><strong>Observation.</strong> Les 31 tests réussissent avec la version 4.2.0, la plus récente au 26 décembre 2026.</p>
+<p><strong>Analyse.</strong> Sans version fixée, le projet profite des corrections. Mais une nouvelle version pourrait faire échouer les tests sans que le code ait changé.
+La version 4.0.1 est donc conservée, pour que toute l’équipe utilise la même référence.</p>
+</section>
+</section>
+</section>
+<section id="limites-connues">
+<h2>Limites connues<a class="headerlink" href="#limites-connues" title="Lien vers cette rubrique"></a></h2>
+<ul class="simple">
+<li><p><strong>Robot réel :</strong> les tests utilisent la simulation ou le nœud seul.</p></li>
+<li><p><strong>Collisions :</strong> aucun test ne vérifie que les barres ne se touchent pas ou ne heurtent pas un objet.</p></li>
+<li><p><strong>Trajectoire :</strong> les tests vérifient que le stylo arrive au bon point, pas la ligne qu’il trace entre deux positions.</p></li>
+<li><p><strong>Zone de dessin :</strong> les limites des moteurs sont vérifiées sur 12 points seulement.</p></li>
+</ul>
+</section>
+<section id="perspective-essais-sur-robot-reel">
+<h2>Perspective : essais sur robot réel<a class="headerlink" href="#perspective-essais-sur-robot-reel" title="Lien vers cette rubrique"></a></h2>
+<p>La prochaine étape est de vérifier le MGD sur le vrai robot. Ces essais ne sont pas encore réalisés.</p>
+<p><strong>Difficulté.</strong> Le MGD donne la position du stylo dans le repère <span class="math notranslate nohighlight">\(R_0\)</span>, dont l’origine est l’axe du moteur gauche. Sur le vrai robot, cette origine est difficile à situer précisément sur la feuille.</p>
+<p><strong>Choix proposé.</strong> Comparer des <strong>distances entre points</strong> plutôt que des positions : une distance ne dépend pas du repère.</p>
+<p>Protocole :</p>
+<ol class="arabic simple">
+<li><p>Fixer une feuille sous le stylo. Ni la feuille ni le robot ne doivent bouger pendant l’essai.</p></li>
+<li><p>Amener le stylo aux 4 coins d’un rectangle de la zone de dessin : (2 ; 13), (2 ; 17), (8 ; 17) et (8 ; 13) cm.</p></li>
+<li><p>À chaque coin, à l’arrêt, marquer le point et lire les angles <strong>réels</strong> des moteurs, et non les consignes.</p></li>
+<li><p>Mesurer les 6 distances entre les points : 4 côtés et 2 diagonales.</p></li>
+<li><p>Calculer avec le MGD la position de chaque point à partir des angles lus, puis les 6 mêmes distances, et comparer.</p></li>
+<li><p>Revenir 5 fois sur un même coin, par des sens différents, pour mesurer la répétabilité.</p></li>
+</ol>
+<p>La tolérance de 0,1 mm utilisée en simulation serait trop sévère : la précision des moteurs, le jeu mécanique, les écarts de fabrication, la largeur du trait et la mesure s’ajoutent.
+Une tolérance de <strong>1 mm</strong> est retenue pour l’instant. C’est une hypothèse, à ajuster selon la répétabilité mesurée.</p>
+<p><strong>Limite de la méthode.</strong> Elle ne voit pas un décalage ou une rotation de tout le dessin, ni un petit décalage du zéro des moteurs. Ce zéro doit donc être contrôlé séparément.</p>
 </section>
 </section>
 
