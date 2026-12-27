@@ -11,7 +11,7 @@ Nous allons utiliser le modèle 3D au format step conçu et réalisé par M. Oli
 
 Il s'agit d'un assemblage comportant 5 pièces principales :
 
-  #. BATI_ASM: le bâti de la strucuture du système 5 barres avec les 2 moteurs pas à pas. Dans l'URDF nous allons le nommer ``base``.
+  #. BATI_ASM: le bâti de la strucuture du système 5 barres avec les 2 servomoteurs Dynamixel AX-12A. Dans l'URDF nous allons le nommer ``base``.
   #. LINK1_ASM: le bras gauche du système 5 barres. Dans l'URDF nous allons le nommer ``link1``.
   #. LINK2_ASM: l'avant bras gauche du système 5 barres. Dans l'URDF nous allons le nommer ``link2``.
   #. LINK3_ASM: l'avant bras droit du système 5 barres. Dans l'URDF nous allons le nommer ``link3``.
@@ -108,11 +108,56 @@ Création du fichier URDF
 =========================
 
 Dans un fichier URDF les modèles 3D sont référencés par des balises ``<mesh>``.
+Le projet utilise des fichiers ``.stl`` (dossier ``five_bars_description/meshes``), obtenus à partir des ``.dae``
+avec le script ``five_bars_description/tools/convert_cad.py``.
 
-.. admonition:: À compléter par Ilian (étape 2)
+Structure du fichier
+====================
 
-   * structure du fichier : corps, liaisons, repères
-   * choix fait pour représenter la chaîne fermée
+L'URDF est le fichier ``five_bars_description/urdf/five_bars.urdf.xacro``.
+Il est écrit en **xacro** : il lit les longueurs et les limites des moteurs dans ``config/geometry.yaml``,
+pour qu'elles ne soient écrites qu'à un seul endroit.
+
+Il décrit les corps (``<link>``) et les liaisons qui les relient (``<joint>``) :
+
+.. code-block:: text
+
+   base
+   ├── joint_q1 (moteur gauche) ── link1 ── joint_A2 ── link2 ── pen_tip (stylo)
+   └── joint_q4 (moteur droit)  ── link4 ── joint_A4 ── link3
+
+* ``joint_q1`` et ``joint_q4`` sont les deux moteurs. Leurs limites sont celles de ``geometry.yaml``.
+* ``joint_A2`` et ``joint_A4`` sont des pivots libres, sans moteur.
+* ``pen_tip`` est la pointe du stylo, fixée sur ``link2``.
+
+L'option ``ros2_control:=true`` ajoute la description des moteurs pour ``ros2_control``.
+Elle ne change pas le robot affiché dans RViz.
+
+Choix fait pour la chaîne fermée
+================================
+
+Dans le robot réel, ``link2`` et ``link3`` sont reliés en A3 : c'est une **chaîne fermée**.
+Un URDF ne sait pas décrire une chaîne fermée : chaque corps ne peut avoir qu'un seul parent.
+
+La boucle est donc **ouverte en A3** dans l'URDF, et la fermeture est calculée à part :
+
+#. seuls les angles des moteurs ``q1`` et ``q4`` sont connus ;
+#. le nœud ``state_updater`` calcule avec MuJoCo les angles des pivots libres A2 et A4 qui referment la chaîne ;
+#. ``robot_state_publisher`` utilise ces quatre angles et l'URDF pour placer chaque corps dans RViz.
+
+Ainsi, les deux avant-bras se rejoignent bien en A3 dans RViz.
+
+Test de l'URDF
+==============
+
+Le test ``five_bars_bringup/test/test_urdf.py`` vérifie que :
+
+* les longueurs et les limites de l'URDF sont celles de ``geometry.yaml`` ;
+* avec les angles calculés par MuJoCo, les deux avant-bras se rejoignent en A3 et le stylo est au même endroit
+  que dans la simulation.
+
+Il est lancé automatiquement par GitHub à chaque push.
+Pour vérifier qu'il sait détecter une erreur, la longueur d'un bras a été modifiée de 2 mm dans l'URDF : le test échoue.
 
 .. _five_bars_rviz:
 
@@ -120,7 +165,22 @@ Dans un fichier URDF les modèles 3D sont référencés par des balises ``<mesh>
 Visualisation avec RViz
 =========================
 
-.. admonition:: À compléter par Ilian (étape 3)
+RViz affiche le robot à partir de l'URDF et des angles reçus par ROS2. Il ne simule rien.
 
-   * commande de lancement
-   * capture d'écran du modèle
+Dans un terminal classique, depuis la racine du dépôt :
+
+.. code-block:: bash
+
+   cd mujoco/five_bars_ws
+   docker/start.sh ros2 launch five_bars_bringup sim_gui.launch.py rviz:=true
+
+Trois fenêtres s'ouvrent : la simulation MuJoCo, des curseurs pour régler ``q1`` et ``q4``, et RViz.
+En bougeant les curseurs, le robot doit bouger de la même façon dans MuJoCo et dans RViz, avec les
+deux avant-bras toujours reliés en A3.
+
+.. figure:: resources/img/rviz_five_bars.png
+   :align: center
+   :width: 80%
+   :alt: Le système 5 barres affiché dans RViz
+
+   Le système 5 barres dans RViz : bras gauche en vert, bras droit en bleu, stylo en rouge, chaîne fermée en A3

@@ -55,12 +55,12 @@ Les étapes suivent l'ordre de réalisation : la simulation précède les essais
      - Créer la description URDF
      - Ilian
      - :ref:`URDF <five_bars_urdf>`
-     - à faire
+     - terminé
    * - 3
      - Visualiser le modèle avec RViz
      - Ilian
      - :ref:`URDF <five_bars_rviz>`
-     - à faire
+     - terminé
    * - 4
      - Établir les modèles géométriques et les équations de pilotage
      - Agathe

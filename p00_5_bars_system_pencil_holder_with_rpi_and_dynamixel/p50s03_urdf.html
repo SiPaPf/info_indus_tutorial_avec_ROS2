@@ -61,7 +61,12 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#conversion-des-modeles-3d-en-collada">Conversion des modèles 3D en collada</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#creation-du-fichier-urdf">Création du fichier URDF</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#creation-du-fichier-urdf">Création du fichier URDF</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#structure-du-fichier">Structure du fichier</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#choix-fait-pour-la-chaine-fermee">Choix fait pour la chaîne fermée</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#test-de-l-urdf">Test de l’URDF</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="#visualisation-avec-rviz">Visualisation avec RViz</a></li>
 </ul>
 </li>
@@ -120,7 +125,7 @@
 <p>Il s’agit d’un assemblage comportant 5 pièces principales :</p>
 <blockquote>
 <div><ol class="arabic simple">
-<li><p>BATI_ASM: le bâti de la strucuture du système 5 barres avec les 2 moteurs pas à pas. Dans l’URDF nous allons le nommer <code class="docutils literal notranslate"><span class="pre">base</span></code>.</p></li>
+<li><p>BATI_ASM: le bâti de la strucuture du système 5 barres avec les 2 servomoteurs Dynamixel AX-12A. Dans l’URDF nous allons le nommer <code class="docutils literal notranslate"><span class="pre">base</span></code>.</p></li>
 <li><p>LINK1_ASM: le bras gauche du système 5 barres. Dans l’URDF nous allons le nommer <code class="docutils literal notranslate"><span class="pre">link1</span></code>.</p></li>
 <li><p>LINK2_ASM: l’avant bras gauche du système 5 barres. Dans l’URDF nous allons le nommer <code class="docutils literal notranslate"><span class="pre">link2</span></code>.</p></li>
 <li><p>LINK3_ASM: l’avant bras droit du système 5 barres. Dans l’URDF nous allons le nommer <code class="docutils literal notranslate"><span class="pre">link3</span></code>.</p></li>
@@ -213,24 +218,70 @@ l’assemblage CAO</strong>. Avant de les utiliser dans un URDF ou un MJCF, il f
 </section>
 <section id="creation-du-fichier-urdf">
 <h2>Création du fichier URDF<a class="headerlink" href="#creation-du-fichier-urdf" title="Lien vers cette rubrique"></a></h2>
-<p>Dans un fichier URDF les modèles 3D sont référencés par des balises <code class="docutils literal notranslate"><span class="pre">&lt;mesh&gt;</span></code>.</p>
-<div class="admonition-a-completer-par-ilian-etape-2 admonition">
-<p class="admonition-title">À compléter par Ilian (étape 2)</p>
-<ul class="simple">
-<li><p>structure du fichier : corps, liaisons, repères</p></li>
-<li><p>choix fait pour représenter la chaîne fermée</p></li>
-</ul>
+<p>Dans un fichier URDF les modèles 3D sont référencés par des balises <code class="docutils literal notranslate"><span class="pre">&lt;mesh&gt;</span></code>.
+Le projet utilise des fichiers <code class="docutils literal notranslate"><span class="pre">.stl</span></code> (dossier <code class="docutils literal notranslate"><span class="pre">five_bars_description/meshes</span></code>), obtenus à partir des <code class="docutils literal notranslate"><span class="pre">.dae</span></code>
+avec le script <code class="docutils literal notranslate"><span class="pre">five_bars_description/tools/convert_cad.py</span></code>.</p>
+<section id="structure-du-fichier">
+<h3>Structure du fichier<a class="headerlink" href="#structure-du-fichier" title="Lien vers cette rubrique"></a></h3>
+<p>L’URDF est le fichier <code class="docutils literal notranslate"><span class="pre">five_bars_description/urdf/five_bars.urdf.xacro</span></code>.
+Il est écrit en <strong>xacro</strong> : il lit les longueurs et les limites des moteurs dans <code class="docutils literal notranslate"><span class="pre">config/geometry.yaml</span></code>,
+pour qu’elles ne soient écrites qu’à un seul endroit.</p>
+<p>Il décrit les corps (<code class="docutils literal notranslate"><span class="pre">&lt;link&gt;</span></code>) et les liaisons qui les relient (<code class="docutils literal notranslate"><span class="pre">&lt;joint&gt;</span></code>) :</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>base
+├── joint_q1 (moteur gauche) ── link1 ── joint_A2 ── link2 ── pen_tip (stylo)
+└── joint_q4 (moteur droit)  ── link4 ── joint_A4 ── link3
+</pre></div>
 </div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">joint_q1</span></code> et <code class="docutils literal notranslate"><span class="pre">joint_q4</span></code> sont les deux moteurs. Leurs limites sont celles de <code class="docutils literal notranslate"><span class="pre">geometry.yaml</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">joint_A2</span></code> et <code class="docutils literal notranslate"><span class="pre">joint_A4</span></code> sont des pivots libres, sans moteur.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pen_tip</span></code> est la pointe du stylo, fixée sur <code class="docutils literal notranslate"><span class="pre">link2</span></code>.</p></li>
+</ul>
+<p>L’option <code class="docutils literal notranslate"><span class="pre">ros2_control:=true</span></code> ajoute la description des moteurs pour <code class="docutils literal notranslate"><span class="pre">ros2_control</span></code>.
+Elle ne change pas le robot affiché dans RViz.</p>
+</section>
+<section id="choix-fait-pour-la-chaine-fermee">
+<h3>Choix fait pour la chaîne fermée<a class="headerlink" href="#choix-fait-pour-la-chaine-fermee" title="Lien vers cette rubrique"></a></h3>
+<p>Dans le robot réel, <code class="docutils literal notranslate"><span class="pre">link2</span></code> et <code class="docutils literal notranslate"><span class="pre">link3</span></code> sont reliés en A3 : c’est une <strong>chaîne fermée</strong>.
+Un URDF ne sait pas décrire une chaîne fermée : chaque corps ne peut avoir qu’un seul parent.</p>
+<p>La boucle est donc <strong>ouverte en A3</strong> dans l’URDF, et la fermeture est calculée à part :</p>
+<ol class="arabic simple">
+<li><p>seuls les angles des moteurs <code class="docutils literal notranslate"><span class="pre">q1</span></code> et <code class="docutils literal notranslate"><span class="pre">q4</span></code> sont connus ;</p></li>
+<li><p>le nœud <code class="docutils literal notranslate"><span class="pre">state_updater</span></code> calcule avec MuJoCo les angles des pivots libres A2 et A4 qui referment la chaîne ;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">robot_state_publisher</span></code> utilise ces quatre angles et l’URDF pour placer chaque corps dans RViz.</p></li>
+</ol>
+<p>Ainsi, les deux avant-bras se rejoignent bien en A3 dans RViz.</p>
+</section>
+<section id="test-de-l-urdf">
+<h3>Test de l’URDF<a class="headerlink" href="#test-de-l-urdf" title="Lien vers cette rubrique"></a></h3>
+<p>Le test <code class="docutils literal notranslate"><span class="pre">five_bars_bringup/test/test_urdf.py</span></code> vérifie que :</p>
+<ul class="simple">
+<li><p>les longueurs et les limites de l’URDF sont celles de <code class="docutils literal notranslate"><span class="pre">geometry.yaml</span></code> ;</p></li>
+<li><p>avec les angles calculés par MuJoCo, les deux avant-bras se rejoignent en A3 et le stylo est au même endroit
+que dans la simulation.</p></li>
+</ul>
+<p>Il est lancé automatiquement par GitHub à chaque push.
+Pour vérifier qu’il sait détecter une erreur, la longueur d’un bras a été modifiée de 2 mm dans l’URDF : le test échoue.</p>
+</section>
 </section>
 <section id="visualisation-avec-rviz">
 <span id="five-bars-rviz"></span><h2>Visualisation avec RViz<a class="headerlink" href="#visualisation-avec-rviz" title="Lien vers cette rubrique"></a></h2>
-<div class="admonition-a-completer-par-ilian-etape-3 admonition">
-<p class="admonition-title">À compléter par Ilian (étape 3)</p>
-<ul class="simple">
-<li><p>commande de lancement</p></li>
-<li><p>capture d’écran du modèle</p></li>
-</ul>
+<p>RViz affiche le robot à partir de l’URDF et des angles reçus par ROS2. Il ne simule rien.</p>
+<p>Dans un terminal classique, depuis la racine du dépôt :</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>mujoco/five_bars_ws
+docker/start.sh<span class="w"> </span>ros2<span class="w"> </span>launch<span class="w"> </span>five_bars_bringup<span class="w"> </span>sim_gui.launch.py<span class="w"> </span>rviz:<span class="o">=</span><span class="nb">true</span>
+</pre></div>
 </div>
+<p>Trois fenêtres s’ouvrent : la simulation MuJoCo, des curseurs pour régler <code class="docutils literal notranslate"><span class="pre">q1</span></code> et <code class="docutils literal notranslate"><span class="pre">q4</span></code>, et RViz.
+En bougeant les curseurs, le robot doit bouger de la même façon dans MuJoCo et dans RViz, avec les
+deux avant-bras toujours reliés en A3.</p>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="../_images/rviz_five_bars.png"><img alt="Le système 5 barres affiché dans RViz" src="../_images/rviz_five_bars.png" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 2 </span><span class="caption-text">Le système 5 barres dans RViz : bras gauche en vert, bras droit en bleu, stylo en rouge, chaîne fermée en A3</span><a class="headerlink" href="#id1" title="Lien vers cette image"></a></p>
+</figcaption>
+</figure>
 </section>
 </section>
 
