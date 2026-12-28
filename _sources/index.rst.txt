@@ -95,7 +95,7 @@ Les étapes suivent l'ordre de réalisation : la simulation précède les essais
      - Piloter les moteurs et tester sur le système réel
      - Ilian
      - :ref:`Essais réels <five_bars_real_tests>`
-     - à faire
+     - en cours (préparation et conversion des angles)
 
 *******************
 Table des matières

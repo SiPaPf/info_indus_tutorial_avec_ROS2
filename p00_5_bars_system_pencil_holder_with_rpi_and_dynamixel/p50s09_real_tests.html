@@ -24,6 +24,7 @@
       <script src="../_static/copybutton.js?v=30646c52"></script>
       <script src="../_static/translations.js?v=e6b791cb"></script>
       <script src="../_static/design-tabs.js?v=f930bc37"></script>
+      <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Recherche" href="../search.html" />
@@ -63,8 +64,18 @@
 <li class="toctree-l2"><a class="reference internal" href="p50s07_drawing.html">Dessiner avec le système 5 barres</a></li>
 <li class="toctree-l2"><a class="reference internal" href="p50s08_simulation.html">Simulation du système 5 barres</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Essais sur le système réel</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#preparation-raspberry-pi-et-controle">Préparation : Raspberry Pi et contrôle</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#pilotage-des-moteurs">Pilotage des moteurs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#preparation-raspberry-pi-et-controle">Préparation : Raspberry Pi et contrôle</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#role-du-raspberry-pi-5">Rôle du Raspberry Pi 5</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#du-point-demande-au-moteur">Du point demandé au moteur</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#pilotage-des-moteurs">Pilotage des moteurs</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#conversion-des-angles">Conversion des angles</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#tests-de-la-conversion">Tests de la conversion</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#mesure-de-la-calibration">Mesure de la calibration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#precautions-pour-les-premiers-essais">Précautions pour les premiers essais</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="#resultats">Résultats</a></li>
 </ul>
 </li>
@@ -112,31 +123,102 @@
 <p>Ces essais sont réalisés après la validation en simulation (voir <a class="reference internal" href="p50s08_simulation.html#five-bars-simulation-tests"><span class="std std-ref">Essais avec Gazebo et RViz</span></a>).</p>
 <section id="preparation-raspberry-pi-et-controle">
 <h2>Préparation : Raspberry Pi et contrôle<a class="headerlink" href="#preparation-raspberry-pi-et-controle" title="Lien vers cette rubrique"></a></h2>
-<p>Avant les essais du <strong>lundi 4 janvier 2027</strong>, il faut comprendre comment utiliser le Raspberry Pi 5 et le contrôle du système, puis l’expliquer dans cette partie.
-Le nœud de contrôle est déjà décrit dans la page <a class="reference internal" href="p50s05_ros2_package.html#five-bars-ros2-package"><span class="std std-ref">Package ROS2 de contrôle</span></a>.</p>
-<div class="admonition-a-completer-par-ilian-etape-10 admonition">
-<p class="admonition-title">À compléter par Ilian (étape 10)</p>
-<ul class="simple">
-<li><p>utilisation du Raspberry Pi 5 : démarrage, connexion et lancement de ROS2</p></li>
-<li><p>fonctionnement du contrôle, de la position demandée jusqu’à la commande des moteurs</p></li>
-</ul>
-</div>
+<section id="role-du-raspberry-pi-5">
+<h3>Rôle du Raspberry Pi 5<a class="headerlink" href="#role-du-raspberry-pi-5" title="Lien vers cette rubrique"></a></h3>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="../_images/raspberry_pi_5.jpg"><img alt="Carte Raspberry Pi 5" src="../_images/raspberry_pi_5.jpg" style="width: 50%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 5 </span><span class="caption-text">Raspberry Pi 5. Photo : <a class="reference external" href="https://commons.wikimedia.org/wiki/File:Raspberry_Pi_5_Board.jpg">SimonWaldherr</a>,
+licence <a class="reference external" href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via Wikimedia Commons.</span><a class="headerlink" href="#id1" title="Lien vers cette image"></a></p>
+</figcaption>
+</figure>
+<p>Le Raspberry Pi 5 est l’ordinateur du robot : il exécute Ubuntu et ROS2 Jazzy
+(voir <a class="reference internal" href="../p01_rpi_ubuntu_as_a_ros2_robotic_platform/p51s01_installation_of_ubuntu.html"><span class="doc">Installation d’Ubuntu</span></a>).
+Il fait tourner les mêmes nœuds qu’en simulation. Seule la dernière étape change : les angles sont envoyés
+aux moteurs au lieu du simulateur MuJoCo.</p>
+</section>
+<section id="du-point-demande-au-moteur">
+<h3>Du point demandé au moteur<a class="headerlink" href="#du-point-demande-au-moteur" title="Lien vers cette rubrique"></a></h3>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="../_images/schema_chaine_commande.svg"><img alt="Trajet d'une commande, de la position du stylo aux moteurs" src="../_images/schema_chaine_commande.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 6 </span><span class="caption-text">Trajet d’une commande, de la position du stylo aux moteurs</span><a class="headerlink" href="#id2" title="Lien vers cette image"></a></p>
+</figcaption>
+</figure>
+<p>Le nœud de contrôle est décrit dans la page <a class="reference internal" href="p50s05_ros2_package.html#five-bars-ros2-package"><span class="std std-ref">Package ROS2 de contrôle</span></a>.
+Le pilote qui envoie les positions aux moteurs n’existe pas encore dans le dépôt : la conversion des angles,
+décrite ci-dessous, en est la première partie.</p>
+</section>
 </section>
 <section id="pilotage-des-moteurs">
 <h2>Pilotage des moteurs<a class="headerlink" href="#pilotage-des-moteurs" title="Lien vers cette rubrique"></a></h2>
-<div class="admonition-a-completer-par-ilian-etape-10 admonition">
-<p class="admonition-title">À compléter par Ilian (étape 10)</p>
+<section id="conversion-des-angles">
+<h3>Conversion des angles<a class="headerlink" href="#conversion-des-angles" title="Lien vers cette rubrique"></a></h3>
+<p>Le modèle utilise des angles en radians, mesurés par rapport à l’axe x0.
+Un moteur AX-12A reçoit une <strong>position entière de 0 à 1023</strong>, qui couvre <strong>300°</strong>,
+soit environ 0,29° par pas (voir <a class="reference internal" href="p50s01_material_description.html#five-bars-hardware"><span class="std std-ref">Description du matériel de la plateforme système 5 barres</span></a>).</p>
+<figure class="align-center" id="id3">
+<a class="reference internal image-reference" href="../_images/schema_conversion_ax12.svg"><img alt="Course d'un moteur AX-12A : positions 0 à 1023 pour 300°" src="../_images/schema_conversion_ax12.svg" style="width: 70%;" />
+</a>
+<figcaption>
+<p><span class="caption-number">Fig. 7 </span><span class="caption-text">Course d’un moteur AX-12A : 300° couverts par les positions 0 à 1023</span><a class="headerlink" href="#id3" title="Lien vers cette image"></a></p>
+</figcaption>
+</figure>
+<p>Pour passer de l’un à l’autre, il faut connaître deux valeurs par moteur, appelées <strong>calibration</strong> :</p>
 <ul class="simple">
-<li><p>liaison avec les moteurs et correspondance des angles avec le modèle</p></li>
-<li><p>mise en service et précautions</p></li>
+<li><p>la position du moteur quand le bras est aligné sur l’axe x0 (angle nul) ;</p></li>
+<li><p>le sens de rotation : l’angle du bras augmente-t-il quand la position du moteur augmente ?</p></li>
 </ul>
-</div>
+<div class="math notranslate nohighlight">
+\[\text{position} = \text{position}_0 + \text{sens} \times \frac{q}{0{,}29°}\]</div>
+<p>La conversion est écrite dans le package <code class="docutils literal notranslate"><span class="pre">five_bars_dynamixel</span></code> (fichier <code class="docutils literal notranslate"><span class="pre">five_bars_dynamixel/conversion.py</span></code>).
+Elle refuse un angle qui sortirait de la course du moteur (position hors de 0 à 1023).</p>
+</section>
+<section id="tests-de-la-conversion">
+<h3>Tests de la conversion<a class="headerlink" href="#tests-de-la-conversion" title="Lien vers cette rubrique"></a></h3>
+<p>Le fichier <code class="docutils literal notranslate"><span class="pre">five_bars_dynamixel/test/test_conversion.py</span></code> vérifie que :</p>
+<ul class="simple">
+<li><p>le bras aligné sur x0 donne la position de calibration, et qu’un pas vaut bien 0,29° ;</p></li>
+<li><p>90° correspondent à 307 pas, dans les deux sens de rotation ;</p></li>
+<li><p>un aller-retour angle → position → angle fait une erreur inférieure à un demi-pas ;</p></li>
+<li><p>les angles et positions hors de la course du moteur sont refusés ;</p></li>
+<li><p>les débattements de <code class="docutils literal notranslate"><span class="pre">q1</span></code> et <code class="docutils literal notranslate"><span class="pre">q4</span></code> (<code class="docutils literal notranslate"><span class="pre">geometry.yaml</span></code>) tiennent dans les 300° du moteur.</p></li>
+</ul>
+<p>Les tests ont été écrits avant le code. Ils ont été lancés sans le code, pour les voir échouer.
+Pour vérifier qu’ils savent détecter une erreur, le sens de rotation a été oublié dans la conversion :
+le test du moteur inversé échoue.</p>
+</section>
+<section id="mesure-de-la-calibration">
+<h3>Mesure de la calibration<a class="headerlink" href="#mesure-de-la-calibration" title="Lien vers cette rubrique"></a></h3>
+<p>La calibration se mesure sur le robot, une fois pour chaque moteur :</p>
+<ol class="arabic simple">
+<li><p>mettre le moteur <strong>hors couple</strong> (il tourne alors librement à la main) ;</p></li>
+<li><p>placer le bras dans une position connue, par exemple perpendiculaire au bâti (90°) ;</p></li>
+<li><p>lire la position du moteur ;</p></li>
+<li><p>tourner un peu le bras dans le sens des angles croissants et relire la position, pour trouver le sens ;</p></li>
+<li><p>en déduire la position à angle nul : position lue − sens × 307 (90° = 307 pas).</p></li>
+</ol>
+</section>
+<section id="precautions-pour-les-premiers-essais">
+<h3>Précautions pour les premiers essais<a class="headerlink" href="#precautions-pour-les-premiers-essais" title="Lien vers cette rubrique"></a></h3>
+<ul class="simple">
+<li><p>Avoir à portée de main le moyen de <strong>couper l’alimentation des moteurs</strong>.</p></li>
+<li><p>Faire les premiers essais <strong>sans stylo</strong> et à <strong>vitesse réduite</strong>.</p></li>
+<li><p>Commencer par une position au centre de la zone de dessin (x = 6 cm, y = 15 cm), testée en simulation.</p></li>
+<li><p>Envoyer les positions par le nœud <code class="docutils literal notranslate"><span class="pre">five_bars_control</span></code>, qui refuse les points hors limites :
+les commandes d’angles directes ne sont pas vérifiées.</p></li>
+<li><p>Vérifier que le robot réel et RViz montrent la même position.</p></li>
+</ul>
+</section>
 </section>
 <section id="resultats">
 <h2>Résultats<a class="headerlink" href="#resultats" title="Lien vers cette rubrique"></a></h2>
-<div class="admonition-a-completer-par-ilian-etape-10 admonition">
-<p class="admonition-title">À compléter par Ilian (étape 10)</p>
+<div class="admonition-a-completer-apres-les-essais-sur-le-robot admonition">
+<p class="admonition-title">À compléter après les essais sur le robot</p>
 <ul class="simple">
+<li><p>calibration mesurée pour chaque moteur</p></li>
 <li><p>photos des dessins</p></li>
 <li><p>écarts constatés avec la simulation</p></li>
 </ul>
